@@ -11,15 +11,15 @@ import (
 type PgxPoolCollector struct {
 	pool *pgxpool.Pool
 
-	acquiredConns  *prometheus.Desc
-	idleConns      *prometheus.Desc
-	totalConns     *prometheus.Desc
-	maxConns       *prometheus.Desc
-	constructingConns *prometheus.Desc
-	acquireCount   *prometheus.Desc
-	acquireDuration *prometheus.Desc
+	acquiredConns        *prometheus.Desc
+	idleConns            *prometheus.Desc
+	totalConns           *prometheus.Desc
+	maxConns             *prometheus.Desc
+	constructingConns    *prometheus.Desc
+	acquireCount         *prometheus.Desc
+	acquireDuration      *prometheus.Desc
 	canceledAcquireCount *prometheus.Desc
-	emptyAcquireCount *prometheus.Desc
+	emptyAcquireCount    *prometheus.Desc
 }
 
 // NewPgxPoolCollector creates a collector that reads pool stats on every
