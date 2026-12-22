@@ -4,6 +4,7 @@ import (
 	"github.com/SaiVikrantG/checkpoint/internal/server"
 	"github.com/newrelic/go-agent/v3/newrelic"
 	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/collectors"
 )
 
 type Middlewares struct {
@@ -27,8 +28,8 @@ func NewMiddlewares(s *server.Server) *Middlewares {
 	// collectors without any stale metrics from previous test runs
 	// that might have registered on prometheus.DefaultRegisterer.
 	reg := prometheus.NewRegistry()
-	reg.MustRegister(prometheus.NewGoCollector())
-	reg.MustRegister(prometheus.NewProcessCollector(prometheus.ProcessCollectorOpts{}))
+	reg.MustRegister(collectors.NewGoCollector())
+	reg.MustRegister(collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}))
 
 	// Register pgx pool collector if the database is available.
 	if s.Db != nil && s.Db.Pool != nil {
