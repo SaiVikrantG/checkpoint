@@ -25,6 +25,7 @@ func NewRouter(s *server.Server, h *handler.Handlers, services *service.Services
 	//  cause the in memory store to go away and also crash the service. Uses token bucket algorithm.
 	//This part can cause a problem if traffic somewhat increases ig. Need to research more
 	router.Use(
+		middlewares.Metrics.Middleware(),
 		echoMiddleware.RateLimiterWithConfig(echoMiddleware.RateLimiterConfig{
 			Store: echoMiddleware.NewRateLimiterMemoryStore(rate.Limit(20)),
 			DenyHandler: func(c echo.Context, identifier string, err error) error {
@@ -62,6 +63,11 @@ func NewRouter(s *server.Server, h *handler.Handlers, services *service.Services
 	// Obsidian plugin talks to these over the tailnet, so Caddy must block
 	// /tailnet/* on the public listener.
 	registerTailnetRoutes(router, h, middlewares.Tailnet)
+
+	// Observability endpoints — mounted alongside tailnet routes. The backend
+	// is bound to the tailnet interface so these are not publicly reachable;
+	// Caddy blocks everything except the public API paths.
+	registerObservabilityRoutes(router, middlewares)
 
 	// register versioned routes
 	v1 := router.Group("/api/v1")
