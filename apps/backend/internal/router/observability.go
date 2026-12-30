@@ -11,10 +11,7 @@ import (
 
 // registerObservabilityRoutes mounts /metrics (Prometheus) and /debug/pprof/*
 // (Go profiling) on the Echo instance.
-//
-// These endpoints are safe to expose because the backend binds to the tailnet
-// interface only — Caddy never proxies them to the public listener. This is
-// the same trust boundary used by /tailnet/*.
+
 func registerObservabilityRoutes(e *echo.Echo, m *middlewares.Middlewares) {
 	// Prometheus metrics endpoint. Uses the custom registry from the
 	// middlewares package so we get exactly the collectors we registered

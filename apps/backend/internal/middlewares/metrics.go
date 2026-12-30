@@ -9,10 +9,6 @@ import (
 )
 
 // MetricsMiddleware records Prometheus RED metrics for every HTTP request.
-//
-// Labels are strictly low-cardinality: route template (c.Path()), HTTP method,
-// and status code. Raw paths, user IDs, IPs, and request IDs are never used as
-// labels - see docs/observability-decisions.md for rationale.
 type MetricsMiddleware struct {
 	requestsTotal   *prometheus.CounterVec
 	requestDuration *prometheus.HistogramVec
