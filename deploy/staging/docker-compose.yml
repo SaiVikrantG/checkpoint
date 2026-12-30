@@ -15,7 +15,10 @@ services:
       retries: 5
 
   backend:
-    image: ghcr.io/saivikrantg/checkpoint:${BACKEND_TAG}
+    build:
+      context: ../../apps/backend
+      dockerfile: Dockerfile
+    image: checkpoint-staging:local
     restart: unless-stopped
     depends_on:
       postgres:
@@ -24,7 +27,6 @@ services:
       - "8080:8080"
     env_file:
       - .env
-      - current-tag.env
     environment:
       CHECKPOINT_PRIMARY.ENV: staging
       CHECKPOINT_DATABASE.HOST: postgres
