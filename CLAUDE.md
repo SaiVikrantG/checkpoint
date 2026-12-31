@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Tech Stack:**
 - **Backend**: Go 1.26.2, Echo framework
-- **Frontend**: React, Bun + Turbo
+- **Frontend**: React, Vite + npm
 - **Database**: PostgreSQL (RDBMS chosen for structure)
 - **Auth**: Clerk SDK, JWT tokens
 - **Observability**: New Relic, Zerolog logging
@@ -63,7 +63,7 @@ HTTP Request → Router (Echo) → Middleware Stack → Handlers → Services �
 
 - Go 1.26.2+
 - PostgreSQL 18+
-- Bun 1.3.13+ (for frontend/monorepo management)
+- Node.js + npm (for frontend)
 - Docker (optional, for database)
 
 ### Local Development Setup
@@ -115,10 +115,13 @@ docker-compose down         # Stop DB
 docker-compose logs -f db   # Watch logs
 ```
 
-**Monorepo (Turbo + Bun):**
+**Frontend (apps/frontend):**
 ```bash
-bun install                 # Install all dependencies
-turbo run build             # Build all packages
+npm install                 # Install dependencies
+npm run dev                 # Start dev server (Vite)
+npm run build                # Build for production
+npm test                    # Run tests (Vitest)
+npm run lint                # Lint
 ```
 
 ## Project Structure
@@ -126,28 +129,30 @@ turbo run build             # Build all packages
 ```
 checkpoint/
 ├── apps/
-│   └── login/               # Login microservice (Go)
-│       ├── cmd/login/       # Entry point (main.go)
-│       ├── internal/
-│       │   ├── handlers/    # HTTP handlers
-│       │   ├── services/    # Business logic (needs expansion)
-│       │   ├── repositories/# Data access
-│       │   ├── database/    # DB connection & migrations
-│       │   ├── router/      # Echo router setup
-│       │   ├── middlewares/ # Rate limit, auth, tracing, etc.
-│       │   ├── config/      # Env config loading
-│       │   ├── logger/      # Zerolog + New Relic
-│       │   ├── errors/      # Error types
-│       │   └── validator/   # Input validation
-│       ├── static/          # Frontend assets (empty, planned)
-│       ├── docs/            # Documentation
-│       ├── .env             # Local env variables
-│       └── go.mod/go.sum    # Dependencies
+│   ├── backend/              # Login/backend microservice (Go)
+│   │   ├── cmd/login/       # Entry point (main.go)
+│   │   ├── internal/
+│   │   │   ├── handlers/    # HTTP handlers
+│   │   │   ├── services/    # Business logic (needs expansion)
+│   │   │   ├── repositories/# Data access
+│   │   │   ├── database/    # DB connection & migrations
+│   │   │   ├── router/      # Echo router setup
+│   │   │   ├── middlewares/ # Rate limit, auth, tracing, etc.
+│   │   │   ├── config/      # Env config loading
+│   │   │   ├── logger/      # Zerolog + New Relic
+│   │   │   ├── errors/      # Error types
+│   │   │   └── validator/   # Input validation
+│   │   ├── static/          # Frontend assets (empty, planned)
+│   │   ├── docs/            # Documentation
+│   │   ├── .env             # Local env variables
+│   │   └── go.mod/go.sum    # Dependencies
+│   └── frontend/             # React + Vite frontend
+│       ├── src/
+│       ├── package.json
+│       └── package-lock.json
 ├── docker-compose.yml       # PostgreSQL setup
-├── package.json             # Root monorepo config
-├── bun.lock                 # Bun lock file
-├── features.md              # Feature roadmap
-└── README.md                # (empty, needs content)
+├── BACKLOG.md                # Feature roadmap
+└── README.md
 ```
 
 ## Configuration & Environment Variables
