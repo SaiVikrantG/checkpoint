@@ -27,7 +27,7 @@ func NewRouter(s *server.Server, h *handler.Handlers, services *service.Services
 	router.Use(
 		middlewares.Metrics.Middleware(),
 		echoMiddleware.RateLimiterWithConfig(echoMiddleware.RateLimiterConfig{
-			Store: echoMiddleware.NewRateLimiterMemoryStore(rate.Limit(20)),
+			Store: echoMiddleware.NewRateLimiterMemoryStore(rate.Limit(s.Config.Server.RateLimitPerSecond)),
 			DenyHandler: func(c echo.Context, identifier string, err error) error {
 				// Record rate limit hit metrics
 				if rateLimitMiddleware := middlewares.RateLimit; rateLimitMiddleware != nil {

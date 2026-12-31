@@ -30,6 +30,7 @@ type ServerConfig struct {
 	WriteTimeout       int      `koanf:"write_timeout" validate:"required"`
 	IdleTimeout        int      `koanf:"idle_timeout" validate:"required"`
 	CORSAllowedOrigins []string `koanf:"cors_allowed_origins" validate:"required"`
+	RateLimitPerSecond float64  `koanf:"rate_limit_per_second"`
 }
 
 type DatabaseConfig struct {
@@ -79,6 +80,10 @@ func LoadConfig() (*Config, error) {
 	err = validate.Struct(mainConfig)
 	if err != nil {
 		logger.Fatal().Err(err).Msg("config validation failed")
+	}
+
+	if mainConfig.Server.RateLimitPerSecond == 0 {
+		mainConfig.Server.RateLimitPerSecond = 20
 	}
 
 	// Set default observability config if not provided
