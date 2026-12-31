@@ -88,6 +88,11 @@ func NewDatabaseConnection(cfg *config.Config, logger *zerolog.Logger, loggerSer
 		return nil, fmt.Errorf("cant parse pgx pool config: %w", err)
 	}
 
+	pgxConf.MaxConns = int32(dbConfig.MaxOpenConns)
+	pgxConf.MinConns = int32(dbConfig.MaxIdleConns)
+	pgxConf.MaxConnLifetime = time.Duration(dbConfig.ConnMaxLifetime) * time.Second
+	pgxConf.MaxConnIdleTime = time.Duration(dbConfig.ConnMaxIdleTime) * time.Second
+
 	if loggerService != nil && loggerService.GetApplication() != nil {
 		pgxConf.ConnConfig.Tracer = nrpgx5.NewTracer()
 	}
