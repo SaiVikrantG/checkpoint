@@ -2,10 +2,11 @@ package config
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/go-playground/validator/v10"
-	_ "github.com/joho/godotenv/autoload"
+	"github.com/joho/godotenv"
 	"github.com/knadh/koanf/providers/env"
 	"github.com/knadh/koanf/v2"
 	"github.com/rs/zerolog"
@@ -30,6 +31,7 @@ type ServerConfig struct {
 	WriteTimeout       int      `koanf:"write_timeout" validate:"required"`
 	IdleTimeout        int      `koanf:"idle_timeout" validate:"required"`
 	CORSAllowedOrigins []string `koanf:"cors_allowed_origins" validate:"required"`
+	RateLimitPerSecond float64  `koanf:"rate_limit_per_second"`
 }
 
 type DatabaseConfig struct {
@@ -55,7 +57,27 @@ type AuthConfig struct {
 	DefaultRole   string `koanf:"default_role" validate:"required"`
 }
 
+func findAndLoadEnv() {
+	dir, err := os.Getwd()
+	if err != nil {
+		return
+	}
+	for {
+		path := filepath.Join(dir, ".env")
+		if _, err := os.Stat(path); err == nil {
+			_ = godotenv.Load(path)
+			return
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return
+		}
+		dir = parent
+	}
+}
+
 func LoadConfig() (*Config, error) {
+	findAndLoadEnv()
 	logger := zerolog.New(zerolog.ConsoleWriter{Out: os.Stderr}).With().Timestamp().Logger()
 
 	k := koanf.New(".")
@@ -79,6 +101,10 @@ func LoadConfig() (*Config, error) {
 	err = validate.Struct(mainConfig)
 	if err != nil {
 		logger.Fatal().Err(err).Msg("config validation failed")
+	}
+
+	if mainConfig.Server.RateLimitPerSecond == 0 {
+		mainConfig.Server.RateLimitPerSecond = 20
 	}
 
 	// Set default observability config if not provided
